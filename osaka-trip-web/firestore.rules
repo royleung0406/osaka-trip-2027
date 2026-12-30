@@ -1,22 +1,23 @@
 rules_version = '2';
 
 // ============================================================
-// 大阪櫻花之旅 2027 — Firestore 安全規則（邀請碼成員制）
+// 旅行手帳 — Firestore 安全規則（多旅程＋邀請碼成員制）
 //
 // 喺 Firebase Console → Firestore Database → Rules
-// 貼上成份檔案內容再 Publish。
+// 貼上成份檔案內容再 Publish。由舊版（淨係大阪）升級，
+// 必須重新發布呢份規則，新旅程同加入功能先運作到；
+// 舊大阪旅程（trips/osaka2027）嘅成員／行程／記帳唔受影響。
 //
 // 點運作：
-// - 管理員（下面 ADMIN 名單，要同 js/firebase-config.js 嘅
-//   ADMIN_EMAILS 一致）唔使邀請碼就可以入，仲可以喺網站入面
-//   產生／更換邀請碼、移除成員。
-// - 其他人（包括女朋友同朋友）用 Google 登入後，入啱邀請碼
-//   先可以建立自己嘅成員紀錄，之後先睇到同改到行程／記帳。
-// - 加人唔使改呢份規則：俾邀請碼佢就得。更換邀請碼之後，
-//   舊碼即刻失效（已加入嘅成員唔受影響）；想踢走某人，
-//   管理員喺網站成員名單㩒「移除」就得。
-// - 邀請碼存喺 meta/access，只有管理員讀寫得到；
-//   未設定邀請碼之前，任何非管理員都加入唔到。
+// - 每個旅程 trips/{tripId} 有自己嘅 metadata、成員名單同邀請碼。
+// - 旅程擁有人（建立旅程嘅人）同全域管理員（下面 ADMIN 名單，
+//   要同 js/firebase-config.js 嘅 ADMIN_EMAILS 一致）可以產生／
+//   更換邀請碼、移除成員、封存旅程。
+// - 其他人用 Google 登入後，入啱嗰個旅程嘅邀請碼，先可以建立
+//   自己嘅成員紀錄，之後先睇到同改到嗰個旅程嘅資料。
+// - 加人唔使改呢份規則：俾旅程連結＋邀請碼佢就得。
+// - 邀請碼存喺 trips/{tripId}/meta/access，只有擁有人／管理員
+//   讀寫得到；未設定邀請碼之前，任何非擁有人都加入唔到。
 // ============================================================
 
 service cloud.firestore {
@@ -27,77 +28,133 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    function isAdmin() {
+    function isGlobalAdmin() {
       return signedIn()
         && request.auth.token.email in [
           'royleung0406@gmail.com'
         ];
     }
 
-    function isMember() {
+    function tripExists(tripId) {
+      return exists(/databases/$(database)/documents/trips/$(tripId));
+    }
+
+    function isOwner(tripId) {
       return signedIn()
-        && exists(/databases/$(database)/documents/trips/osaka2027/members/$(request.auth.uid));
+        && tripExists(tripId)
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerUid == request.auth.uid;
     }
 
-    function canAccess() {
-      return isAdmin() || isMember();
+    function isMember(tripId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/trips/$(tripId)/members/$(request.auth.uid));
     }
 
-    // 邀請碼啱唔啱：meta/access 未存在就一律當唔啱（加入失敗，
-    // 等管理員先喺網站產生邀請碼）。
-    function validInviteCode(code) {
+    function canAccess(tripId) {
+      return isGlobalAdmin() || isOwner(tripId) || isMember(tripId);
+    }
+
+    function canManage(tripId) {
+      return isGlobalAdmin() || isOwner(tripId);
+    }
+
+    // 邀請碼啱唔啱：meta/access 未存在就一律當唔啱
+    function validInviteCode(tripId, code) {
       return code is string
-        && exists(/databases/$(database)/documents/trips/osaka2027/meta/access)
-        && get(/databases/$(database)/documents/trips/osaka2027/meta/access).data.inviteCode == code;
+        && exists(/databases/$(database)/documents/trips/$(tripId)/meta/access)
+        && get(/databases/$(database)/documents/trips/$(tripId)/meta/access).data.inviteCode == code;
     }
 
-    // 邀請碼本身：只有管理員可以睇同改
-    match /trips/osaka2027/meta/access {
-      allow read, write: if isAdmin();
+    // 「我的旅程」查詢：collectionGroup('members') 只准讀自己嗰份
+    // （uid 欄位對得上，或者舊紀錄用 email 對得上）
+    match /{path=**}/members/{uid} {
+      allow read: if signedIn()
+        && (uid == request.auth.uid
+          || resource.data.email == request.auth.token.email);
     }
 
-    // 出發前清單：管理員同成員可以讀寫
-    match /trips/osaka2027/meta/checklist {
-      allow read, write: if canAccess();
+    // 每個用戶自己嘅旅程清單（首頁「我的旅程」用）
+    match /userTrips/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // 旅程 metadata
+    match /trips/{tripId} {
+      allow read: if canAccess(tripId);
+
+      // 建立旅程：登入咗就可以，擁有人必須係自己
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 100;
+
+      // 改資料／封存：擁有人或者全域管理員；唔可以轉讓擁有人
+      allow update: if canManage(tripId)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+
+      allow delete: if canManage(tripId);
+    }
+
+    // 邀請碼本身：只有擁有人／管理員可以睇同改
+    match /trips/{tripId}/meta/access {
+      allow read, write: if canManage(tripId);
+    }
+
+    // 出發清單：成員／擁有人／管理員可以讀寫
+    match /trips/{tripId}/meta/checklist {
+      allow read, write: if canAccess(tripId);
     }
 
     // 成員名單
-    match /trips/osaka2027/members/{uid} {
-      // 成員之間可以睇到名單（自己友群組）
-      allow read: if canAccess();
+    match /trips/{tripId}/members/{uid} {
+      // 同一旅程嘅成員之間可以睇到名單（自己友群組）
+      allow read: if canAccess(tripId);
 
       // 加入：只可以建立自己嗰份紀錄，email 要同登入帳戶一致，
-      // 而且要入啱邀請碼（管理員唔使碼）。
+      // 而且要入啱邀請碼（擁有人／管理員唔使碼）。
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 50
-        && (isAdmin() || validInviteCode(request.resource.data.inviteCode));
+        && (!('uid' in request.resource.data)
+          || request.resource.data.uid == request.auth.uid)
+        && (canManage(tripId)
+          || validInviteCode(tripId, request.resource.data.inviteCode));
 
-      // 改名：只可以改自己嘅 displayName，唔可以改 email／邀請碼；
-      // 管理員可以改任何人嘅紀錄。
-      allow update: if isAdmin()
+      // 改名（同補返舊紀錄欠缺嘅 uid 欄位）：只可以改自己嗰份；
+      // 擁有人／管理員可以改任何人嘅紀錄。
+      allow update: if canManage(tripId)
         || (signedIn()
           && request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'uid'])
           && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 50);
+          && request.resource.data.displayName.size() <= 50
+          && (!('uid' in request.resource.data)
+            || request.resource.data.uid == request.auth.uid));
 
-      // 移除成員（管理員）或者自己退出
-      allow delete: if isAdmin()
+      // 移除成員（擁有人／管理員）或者自己退出
+      allow delete: if canManage(tripId)
         || (signedIn() && request.auth.uid == uid);
     }
 
-    // 行程同記帳：管理員同成員可以讀寫
-    match /trips/osaka2027/items/{itemId} {
-      allow read, write: if canAccess();
+    // 旅程資料：成員／擁有人／管理員可以讀寫（逐個集合列明，
+    // 唔用闊路徑，避免誤放行 meta/access）
+    match /trips/{tripId}/items/{itemId} {
+      allow read, write: if canAccess(tripId);
     }
-    match /trips/osaka2027/expenses/{expenseId} {
-      allow read, write: if canAccess();
+    match /trips/{tripId}/expenses/{expenseId} {
+      allow read, write: if canAccess(tripId);
+    }
+    match /trips/{tripId}/places/{placeId} {
+      allow read, write: if canAccess(tripId);
+    }
+    match /trips/{tripId}/bookings/{bookingId} {
+      allow read, write: if canAccess(tripId);
     }
 
-    // 其他所有路徑一律拒絕（包括 trips/osaka2027 底下未列明嘅嘢）
+    // 其他所有路徑一律拒絕
     match /{document=**} {
       allow read, write: if false;
     }

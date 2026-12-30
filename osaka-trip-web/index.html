@@ -3,131 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7a8b8">
-<meta name="description" content="大阪櫻花之旅 2027 — 同朋友一齊改嘅共享行程同記帳">
-<title>大阪櫻花之旅 2027</title>
+<meta name="theme-color" content="#6d1f2c">
+<meta name="description" content="旅行手帳 — 同朋友一齊編嘅共享行程、景點手帳同記帳">
+<title>旅行手帳</title>
 <link rel="stylesheet" href="css/styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23f7a8b8' d='M50 8c6 10 6 20 0 28C44 28 44 18 50 8Zm34 20c-2 12-9 19-18 21 1-11 8-19 18-21ZM84 62c-10 7-20 7-28 1 8-7 18-8 28-1ZM50 92c-6-10-6-20 0-28 6 8 6 18 0 28ZM16 62c10-7 20-7 28-1-8 7-18 8-28 1ZM16 28c10 2 17 10 18 21-9-2-16-9-18-21Z'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%23fff3d6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='14' y='8' width='72' height='84' rx='10' fill='%236d1f2c'/%3E%3Crect x='24' y='8' width='6' height='84' fill='%23f3e3c8'/%3E%3Cpath fill='%23f7c8d0' d='M58 26c4 7 4 13 0 18-4-5-4-11 0-18Zm20 10c-1 8-6 12-11 13 1-7 5-12 11-13Zm-4 26c-7 4-13 4-18 0 5-4 12-5 18 0ZM58 74c-4-7-4-13 0-18 4 5 4 11 0 18Zm-20-12c7-4 13-4 18 0-5 4-12 5-18 0Zm0-26c7 1 11 6 12 13-6-1-11-5-12-13Z'/%3E%3Ccircle cx='58' cy='50' r='4.5' fill='%23fff3d6'/%3E%3C/svg%3E">
 </head>
 <body>
-<div class="petals" aria-hidden="true">
-  <span></span><span></span><span></span><span></span><span></span>
-  <span></span><span></span><span></span><span></span><span></span>
-</div>
+<header id="hero" class="hero"></header>
 
-<header class="hero">
-  <div class="hero-inner">
-    <p class="hero-kicker">2027 年 3 月 20–27 日 · 同朋友一齊 · 唔揸車</p>
-    <h1>大阪櫻花之旅</h1>
-    <p class="hero-sub">USJ · Outlet · 第一次睇櫻花 · 神戶有馬溫泉</p>
-    <div class="hero-cards">
-      <div class="hero-card">
-        <span class="hero-card-label">距離出發</span>
-        <strong id="countdown">—</strong>
-      </div>
-      <div class="hero-card">
-        <span class="hero-card-label">基地酒店</span>
-        <strong>Garner Hotel Osaka Honmachi Midosuji</strong>
-        <small>本町／淀屋橋／北浜站步行約 6 分鐘</small>
-      </div>
-    </div>
-    <div id="sync-bar" class="sync-bar" role="status"></div>
-  </div>
-  <svg class="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,40 C240,80 480,0 720,35 C960,70 1200,10 1440,45 L1440,70 L0,70 Z"></path>
-  </svg>
-</header>
+<main id="app" class="app" hidden></main>
 
-<main id="app" class="app" hidden>
-  <nav class="tabs" aria-label="主要分頁">
-    <button type="button" class="tab is-active" data-tab="overview">總覽</button>
-    <button type="button" class="tab" data-tab="itinerary">行程</button>
-    <button type="button" class="tab" data-tab="expenses">記帳</button>
-  </nav>
-
-  <!-- 總覽 -->
-  <section id="panel-overview" class="panel">
-    <article class="card tape-sky" id="admin-card" hidden>
-      <h2>邀請朋友加入（管理員）</h2>
-      <div id="invite-code-box"></div>
-      <div class="gate-actions">
-        <button type="button" id="invite-generate-btn" class="btn btn-primary">產生邀請碼</button>
-      </div>
-    </article>
-
-    <article class="card tape-matcha">
-      <h2>同行成員</h2>
-      <div id="members-list"></div>
-      <div id="leave-box" class="gate-actions"></div>
-    </article>
-
-    <article class="card tape-pink">
-      <h2>櫻花預報</h2>
-      <p id="sakura-note"></p>
-    </article>
-
-    <article class="card tape-matcha">
-      <h2>出發前清單</h2>
-      <ul id="checklist" class="checklist"></ul>
-    </article>
-
-    <article class="card tape-sky">
-      <h2>每日主題</h2>
-      <div id="day-themes" class="day-themes"></div>
-    </article>
-
-    <article class="card tape-pink">
-      <h2>備選方案</h2>
-      <div id="alternatives"></div>
-    </article>
-  </section>
-
-  <!-- 行程 -->
-  <section id="panel-itinerary" class="panel" hidden>
-    <div class="panel-head">
-      <h2>行程</h2>
-      <button type="button" id="add-item-btn" class="btn btn-primary">＋ 新增行程</button>
-    </div>
-    <div id="day-tabs" class="day-tabs" role="tablist" aria-label="揀日子"></div>
-    <div id="seed-box" class="seed-box" hidden>
-      <p>行程仲係空嘅，要唔要載入建議行程做底稿？之後可以逐項改。</p>
-      <button type="button" id="seed-btn" class="btn btn-primary">載入建議行程</button>
-    </div>
-    <div id="timeline" class="timeline"></div>
-  </section>
-
-  <!-- 記帳 -->
-  <section id="panel-expenses" class="panel" hidden>
-    <div class="panel-head">
-      <h2>記帳</h2>
-      <button type="button" id="add-expense-btn" class="btn btn-primary">＋ 新增開支</button>
-    </div>
-    <div id="expense-summary"></div>
-    <div id="expense-list" class="expense-list"></div>
-
-    <article class="card tape-matcha budget-card">
-      <h2>預算估算（原本 2 人）</h2>
-      <p class="muted">以下係估算，唔係報價，唔會計入上面嘅實際開支；多人同行要再按人數調整。</p>
-      <div id="budget-list"></div>
-    </article>
-  </section>
-</main>
-
-<!-- 設定／登入／無權限畫面 -->
 <section id="gate" class="gate" hidden></section>
 
 <footer class="footer">
-  <p>大阪櫻花之旅 2027 · 行程項目預設係「建議」，訂好之後記得改狀態</p>
+  <p>旅行手帳 · 行程項目預設係「建議」，訂好之後記得改狀態</p>
 </footer>
+
+<!-- 旅程表單（新增／編輯） -->
+<dialog id="trip-dialog" class="dialog" aria-labelledby="trip-dialog-title">
+  <form id="trip-form" method="dialog">
+    <h2 id="trip-dialog-title">新增旅程</h2>
+    <label>旅程名稱 <input type="text" name="title" required maxlength="60" placeholder="例如：東京櫻花之旅"></label>
+    <div class="form-row">
+      <label>目的地 <input type="text" name="destination" required maxlength="40" placeholder="例如：東京"></label>
+      <label>國家／地區 <input type="text" name="country" maxlength="40" placeholder="例如：日本"></label>
+    </div>
+    <label>英文眉題（可留空） <input type="text" name="destinationEn" maxlength="40" placeholder="例如：TOKYO · JAPAN"></label>
+    <div class="form-row">
+      <label>出發日期 <input type="date" name="startDate" required></label>
+      <label>回程日期 <input type="date" name="endDate" required></label>
+    </div>
+    <div class="form-row">
+      <label>預設貨幣 <select name="defaultCurrency"></select></label>
+      <label>封面主題色 <select name="coverTheme"></select></label>
+    </div>
+    <label>封面字（一個字，可留空） <input type="text" name="symbol" maxlength="2" placeholder="例如：櫻"></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- 行程表單 -->
 <dialog id="item-dialog" class="dialog" aria-labelledby="item-dialog-title">
   <form id="item-form" method="dialog">
     <h2 id="item-dialog-title">新增行程</h2>
-    <label>日期 <input type="date" name="date" required min="2027-03-20" max="2027-03-27"></label>
-    <label>時間 <input type="time" name="time" required></label>
+    <div class="form-row">
+      <label>日期 <input type="date" name="date" required></label>
+      <label>時間 <input type="time" name="time" required></label>
+    </div>
     <label>標題 <input type="text" name="title" required maxlength="80" placeholder="例如：京都御苑賞櫻"></label>
-    <label>地點 <input type="text" name="location" maxlength="80" placeholder="例如：京都御苑"></label>
+    <label>地點 <input type="text" name="location" maxlength="100" placeholder="例如：京都御苑（地圖搜尋會用）"></label>
     <label>交通 <input type="text" name="transport" maxlength="120" placeholder="例如：京阪電車去出町柳"></label>
     <div class="form-row">
       <label>分類 <select name="category"></select></label>
@@ -141,11 +69,72 @@
   </form>
 </dialog>
 
+<!-- 預訂表單 -->
+<dialog id="booking-dialog" class="dialog" aria-labelledby="booking-dialog-title">
+  <form id="booking-form" method="dialog">
+    <h2 id="booking-dialog-title">新增預訂</h2>
+    <div class="form-row">
+      <label>類型 <select name="type"></select></label>
+      <label>狀態 <select name="status"></select></label>
+    </div>
+    <label>名稱 <input type="text" name="title" required maxlength="80" placeholder="例如：酒店名／航班編號"></label>
+    <div class="form-row">
+      <label>開始 <input type="datetime-local" name="startAt"></label>
+      <label>結束 <input type="datetime-local" name="endAt"></label>
+    </div>
+    <div class="form-row">
+      <label>由 <input type="text" name="from" maxlength="60" placeholder="航班／交通用"></label>
+      <label>去 <input type="text" name="to" maxlength="60" placeholder="航班／交通用"></label>
+    </div>
+    <label>地點（地圖搜尋用） <input type="text" name="location" maxlength="100" placeholder="例如：酒店名＋城市"></label>
+    <div class="form-row">
+      <label>價錢 <input type="number" name="price" min="0" step="any" inputmode="decimal" placeholder="可留空"></label>
+      <label>貨幣 <select name="currency"></select></label>
+    </div>
+    <label>詳情 <textarea name="details" rows="3" maxlength="500" placeholder="確認編號、入住須知…（唔好放信用卡資料）"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 景點表單 -->
+<dialog id="place-dialog" class="dialog" aria-labelledby="place-dialog-title">
+  <form id="place-form" method="dialog">
+    <h2 id="place-dialog-title">新增景點</h2>
+    <label>名稱 <input type="text" name="name" required maxlength="80" placeholder="例如：淺草寺"></label>
+    <div class="form-row">
+      <label>地區 <input type="text" name="area" maxlength="40" placeholder="例如：東京・淺草"></label>
+      <label>分類 <select name="category"></select></label>
+    </div>
+    <label>優先度 <select name="priority"></select></label>
+    <label>筆記 <textarea name="note" rows="3" maxlength="500" placeholder="點解想去、開放時間、要唔要預約…"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 清單表單 -->
+<dialog id="checklist-dialog" class="dialog" aria-labelledby="checklist-dialog-title">
+  <form id="checklist-form" method="dialog">
+    <h2 id="checklist-dialog-title">新增清單項目</h2>
+    <label>項目 <input type="text" name="label" required maxlength="100" placeholder="例如：買旅遊保險"></label>
+    <label>分類 <select name="category"></select></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- 開支表單 -->
 <dialog id="expense-dialog" class="dialog" aria-labelledby="expense-dialog-title">
   <form id="expense-form" method="dialog">
     <h2 id="expense-dialog-title">新增開支</h2>
-    <label>日期 <input type="date" name="date" required min="2027-03-20" max="2027-03-27"></label>
+    <label>日期 <input type="date" name="date" required></label>
     <label>項目 <input type="text" name="title" required maxlength="80" placeholder="例如：USJ 門票"></label>
     <div class="form-row">
       <label>金額 <input type="number" name="amount" required min="0" step="any" inputmode="decimal" placeholder="0"></label>
@@ -166,6 +155,19 @@
       <button type="submit" class="btn btn-primary">儲存</button>
     </div>
   </form>
+</dialog>
+
+<!-- 地圖 bottom sheet -->
+<dialog id="map-dialog" class="dialog map-dialog" aria-labelledby="map-dialog-title">
+  <div class="map-sheet">
+    <div class="map-sheet-head">
+      <h2 id="map-dialog-title">地圖</h2>
+      <button type="button" class="btn btn-small" data-close>關閉</button>
+    </div>
+    <div id="map-frame-wrap" class="map-frame-wrap"></div>
+    <p class="muted">地圖載入唔到都唔緊要，㩒下面掣喺 Google Maps 開。</p>
+    <a id="map-open-link" class="btn btn-primary map-open" target="_blank" rel="noopener">喺 Google Maps 開</a>
+  </div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
