@@ -10,8 +10,8 @@ import {
 } from "./seed-data.js";
 
 const DEMO_MEMBERS = [
-  { uid: "demo-ho", email: "", displayName: "Ho" },
-  { uid: "demo-girlfriend", email: "", displayName: "女朋友" },
+  { uid: "demo-ho", email: "", displayName: "Roy" },
+  { uid: "demo-girlfriend", email: "", displayName: "Dede" },
 ];
 
 const $ = (sel) => document.querySelector(sel);
