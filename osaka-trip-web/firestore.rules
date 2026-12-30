@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// ============================================================
+// 大阪櫻花之旅 2027 — Firestore 安全規則
+//
+// 將下面兩個 email 換成你同女朋友登入用嘅 Google email（全細階），
+// 要同 js/firebase-config.js 嘅 ALLOWED_EMAILS 一致。
+// 然後喺 Firebase Console → Firestore Database → Rules
+// 貼上成份檔案內容再 Publish。
+//
+// 效果：只有白名單入面嘅登入用戶，可以讀寫
+// trips/osaka2027 底下嘅行程、記帳同清單；其他一切拒絕。
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAllowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'your-email@example.com',
+          'girlfriend-email@example.com'
+        ];
+    }
+
+    match /trips/osaka2027/{document=**} {
+      allow read, write: if isAllowed();
+    }
+
+    // 其他所有路徑一律拒絕
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
