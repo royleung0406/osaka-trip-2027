@@ -1,5 +1,5 @@
-// 大阪櫻花之旅 2027 — 種子資料
-// 全部項目預設狀態係「建議」，唔代表已預訂。改完之後記得喺網站入面更新狀態。
+// 旅行手帳 — 共用常數＋大阪櫻花之旅 2027 種子資料
+// 種子項目預設狀態係「建議」，唔代表已預訂。改完之後記得喺網站入面更新狀態。
 
 export const TRIP = {
   title: "大阪櫻花之旅 2027",
@@ -23,7 +23,35 @@ export const DAYS = [
 export const ITEM_CATEGORIES = ["交通", "住宿", "景點", "美食", "購物", "櫻花", "USJ", "休息", "其他"];
 export const ITEM_STATUSES = ["建議", "已決定", "已訂", "待確認"];
 export const EXPENSE_CATEGORIES = ["餐飲", "交通", "住宿", "門票", "購物", "其他"];
-export const CURRENCIES = ["JPY", "HKD", "TWD"];
+export const CURRENCIES = ["JPY", "HKD", "TWD", "KRW", "THB", "SGD", "CNY", "USD", "EUR", "GBP", "AUD"];
+export const BOOKING_TYPES = ["航班", "酒店", "交通", "活動門票", "餐廳", "其他"];
+export const BOOKING_STATUSES = ["建議", "已訂", "待確認"];
+export const PLACE_CATEGORIES = ["景點", "美食", "購物", "住宿", "自然", "文化", "其他"];
+export const PLACE_PRIORITIES = ["必去", "想去", "有時間先去"];
+export const CHECKLIST_CATEGORIES = ["出發前", "證件", "行李", "其他"];
+export const COVER_THEMES = [
+  { id: "wine", label: "酒紅櫻花" },
+  { id: "sakura", label: "櫻花粉" },
+  { id: "sky", label: "天空藍" },
+  { id: "matcha", label: "抹茶綠" },
+  { id: "mustard", label: "芥末黃" },
+  { id: "indigo", label: "靛藍" },
+];
+
+// 大阪舊旅程嘅 metadata（遷移用：舊資料冇 metadata doc，
+// 管理員第一次登入新版時會自動建立，舊行程／記帳／成員原封不動）
+export const OSAKA_TRIP_META = {
+  title: "大阪櫻花之旅",
+  destination: "大阪",
+  country: "日本",
+  destinationEn: "OSAKA · JAPAN",
+  startDate: "2027-03-20",
+  endDate: "2027-03-27",
+  defaultCurrency: "JPY",
+  coverTheme: "wine",
+  symbol: "櫻",
+  archived: false,
+};
 export const PAYERS = ["Ho", "女朋友"];
 export const SPLITS = ["平均", "Ho全付", "女朋友全付"];
 
@@ -121,14 +149,6 @@ export const SEED_ITEMS = [
     "國際線預早 2.5–3 小時到機場。", "待確認"),
 ];
 
-export const SEED_BUDGETS = [
-  { title: "USJ 門票＋Express Pass（2 人）", amount: "¥40,000–70,000", note: "視乎日期同 Express Pass 版本，春假價錢會貴啲" },
-  { title: "有馬溫泉一泊二食（2 人）", amount: "¥40,000–80,000", note: "視乎旅館級數同房型，假期前後最貴" },
-  { title: "市內＋近郊交通（2 人全程）", amount: "¥15,000–25,000", note: "地鐵、JR、京阪、去神戶／有馬／Rinku 嘅車費" },
-  { title: "餐飲（2 人全程）", amount: "¥60,000–90,000", note: "唔包有馬旅館晚餐早餐；想食好啲就預鬆啲" },
-  { title: "購物", amount: "另計", note: "Outlet＋市區購物，自己定上限" },
-];
-
 export const CHECKLIST = [
   { id: "flights", label: "確認最終航班時間（去程／回程、台北停留係咪照舊）" },
   { id: "usj", label: "買 USJ 門票＋Express Pass（包 Nintendo World 入場保證）" },
@@ -157,3 +177,76 @@ export const ALTERNATIVES = [
 
 export const SAKURA_NOTE =
   "櫻花預報（日本氣象株式會社 2026-12-17 第一輪）：大阪約 3/24 開花、3/31 滿開；京都約 3/24 開花、4/1 滿開。即係 3/25–26 大約三至五分開，垂枝櫻會靚過染井吉野。預報會再更新，出發前兩星期記得覆查再微調行程。";
+
+// 大阪種子預訂（同建議行程一齊載入；航班時間未確認）
+export const SEED_BOOKINGS = [
+  {
+    type: "酒店", title: "Garner Hotel Osaka Honmachi Midosuji",
+    startAt: "2027-03-20T20:30", endAt: "2027-03-26T11:00",
+    from: "", to: "", location: "Garner Hotel Osaka Honmachi Midosuji, Osaka",
+    details: "大阪本町御堂筋佳閣酒店 · 本町／淀屋橋／北浜站步行約 6 分鐘。3/21 去有馬嗰晚大行李留喺酒店（確認寄存安排）。",
+    price: "", currency: "JPY", status: "已訂",
+  },
+  {
+    type: "酒店", title: "有馬溫泉旅館（一泊二食，待訂）",
+    startAt: "2027-03-21T18:30", endAt: "2027-03-22T10:30",
+    from: "", to: "", location: "有馬溫泉",
+    details: "額外 book 一晚；訂之前確認晚餐時間同有冇私人風呂。",
+    price: "", currency: "JPY", status: "建議",
+  },
+  {
+    type: "航班", title: "去程航班（待確認）",
+    startAt: "2027-03-20T18:00", endAt: "",
+    from: "香港 HKG", to: "大阪關西 KIX", location: "關西國際機場",
+    details: "最終航班時間未確認，呢個時間只係佔位，確認後請改。",
+    price: "", currency: "HKD", status: "待確認",
+  },
+  {
+    type: "航班", title: "回程航班（待確認）",
+    startAt: "2027-03-27T12:00", endAt: "",
+    from: "大阪關西 KIX", to: "香港 HKG", location: "關西國際機場",
+    details: "之前計劃經台北停一晚，係咪照舊未確認；確認後改時間同轉機地點。",
+    price: "", currency: "HKD", status: "待確認",
+  },
+  {
+    type: "活動門票", title: "USJ 門票＋Express Pass（待買）",
+    startAt: "2027-03-23T08:30", endAt: "2027-03-23T19:00",
+    from: "", to: "", location: "Universal Studios Japan",
+    details: "揀包 Super Nintendo World 入場保證嘅 Express Pass 版本；春假旺季，提早買，QR 預先登記入官方 app。",
+    price: "", currency: "JPY", status: "建議",
+  },
+];
+
+// 大阪種子景點手帳
+export const SEED_PLACES = [
+  { name: "京都御苑（垂枝櫻）", area: "京都", category: "自然", priority: "必去", visited: false,
+    note: "垂枝櫻開得早過染井吉野，3 月底最啱；地方大唔太迫。" },
+  { name: "圓山公園＋祇園白川", area: "京都", category: "自然", priority: "必去", visited: false,
+    note: "黃昏至入夜最有氣氛，夜櫻點燈睇當年安排。" },
+  { name: "大阪城西之丸庭園", area: "大阪", category: "自然", priority: "必去", visited: false,
+    note: "約 300 棵櫻花加天守閣背景，經典櫻花相。" },
+  { name: "毛馬櫻之宮公園", area: "大阪", category: "自然", priority: "想去", visited: false,
+    note: "沿大川幾千棵櫻花，慢慢行。" },
+  { name: "Rinku Premium Outlets", area: "泉佐野", category: "購物", priority: "必去", visited: false,
+    note: "約 250 間店，10:00–20:00；出發前列品牌清單，黃昏海邊睇日落。" },
+  { name: "有馬溫泉街", area: "神戶", category: "文化", priority: "必去", visited: false,
+    note: "金之湯／銀之湯、湯本坂、炭酸煎餅。" },
+  { name: "北野異人館", area: "神戶", category: "文化", priority: "想去", visited: false,
+    note: "洋館街散步影相，揀一兩間入就夠。" },
+  { name: "奈良公園＋宇治", area: "奈良／宇治", category: "景點", priority: "有時間先去", visited: false,
+    note: "近郊 B 方案：餵鹿、東大寺、宇治抹茶同平等院。" },
+];
+
+// 新旅程清單範本
+export const CHECKLIST_TEMPLATE = [
+  { label: "確認護照有效期（至少 6 個月）", category: "證件" },
+  { label: "買旅遊保險", category: "出發前" },
+  { label: "訂機票／確認航班時間", category: "出發前" },
+  { label: "訂酒店／確認入住安排", category: "出發前" },
+  { label: "換外幣／準備海外簽帳卡", category: "出發前" },
+  { label: "買 SIM／eSIM 或開通漫遊", category: "出發前" },
+  { label: "下載離線地圖同翻譯 app", category: "出發前" },
+  { label: "充電器、轉插、充電線", category: "行李" },
+  { label: "常用藥物", category: "行李" },
+  { label: "預留行李空間買手信", category: "行李" },
+];
