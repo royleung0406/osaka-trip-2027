@@ -1,34 +1,103 @@
 rules_version = '2';
 
 // ============================================================
-// 大阪櫻花之旅 2027 — Firestore 安全規則
+// 大阪櫻花之旅 2027 — Firestore 安全規則（邀請碼成員制）
 //
-// 將下面兩個 email 換成你同女朋友登入用嘅 Google email（全細階），
-// 要同 js/firebase-config.js 嘅 ALLOWED_EMAILS 一致。
-// 然後喺 Firebase Console → Firestore Database → Rules
+// 喺 Firebase Console → Firestore Database → Rules
 // 貼上成份檔案內容再 Publish。
 //
-// 效果：只有白名單入面嘅登入用戶，可以讀寫
-// trips/osaka2027 底下嘅行程、記帳同清單；其他一切拒絕。
+// 點運作：
+// - 管理員（下面 ADMIN 名單，要同 js/firebase-config.js 嘅
+//   ADMIN_EMAILS 一致）唔使邀請碼就可以入，仲可以喺網站入面
+//   產生／更換邀請碼、移除成員。
+// - 其他人（包括女朋友同朋友）用 Google 登入後，入啱邀請碼
+//   先可以建立自己嘅成員紀錄，之後先睇到同改到行程／記帳。
+// - 加人唔使改呢份規則：俾邀請碼佢就得。更換邀請碼之後，
+//   舊碼即刻失效（已加入嘅成員唔受影響）；想踢走某人，
+//   管理員喺網站成員名單㩒「移除」就得。
+// - 邀請碼存喺 meta/access，只有管理員讀寫得到；
+//   未設定邀請碼之前，任何非管理員都加入唔到。
 // ============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAllowed() {
+    function signedIn() {
       return request.auth != null
-        && request.auth.token.email_verified == true
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn()
         && request.auth.token.email in [
-          'your-email@example.com',
-          'girlfriend-email@example.com'
+          'royleung0406@gmail.com'
         ];
     }
 
-    match /trips/osaka2027/{document=**} {
-      allow read, write: if isAllowed();
+    function isMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/trips/osaka2027/members/$(request.auth.uid));
     }
 
-    // 其他所有路徑一律拒絕
+    function canAccess() {
+      return isAdmin() || isMember();
+    }
+
+    // 邀請碼啱唔啱：meta/access 未存在就一律當唔啱（加入失敗，
+    // 等管理員先喺網站產生邀請碼）。
+    function validInviteCode(code) {
+      return code is string
+        && exists(/databases/$(database)/documents/trips/osaka2027/meta/access)
+        && get(/databases/$(database)/documents/trips/osaka2027/meta/access).data.inviteCode == code;
+    }
+
+    // 邀請碼本身：只有管理員可以睇同改
+    match /trips/osaka2027/meta/access {
+      allow read, write: if isAdmin();
+    }
+
+    // 出發前清單：管理員同成員可以讀寫
+    match /trips/osaka2027/meta/checklist {
+      allow read, write: if canAccess();
+    }
+
+    // 成員名單
+    match /trips/osaka2027/members/{uid} {
+      // 成員之間可以睇到名單（自己友群組）
+      allow read: if canAccess();
+
+      // 加入：只可以建立自己嗰份紀錄，email 要同登入帳戶一致，
+      // 而且要入啱邀請碼（管理員唔使碼）。
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 50
+        && (isAdmin() || validInviteCode(request.resource.data.inviteCode));
+
+      // 改名：只可以改自己嘅 displayName，唔可以改 email／邀請碼；
+      // 管理員可以改任何人嘅紀錄。
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName'])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 50);
+
+      // 移除成員（管理員）或者自己退出
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+    }
+
+    // 行程同記帳：管理員同成員可以讀寫
+    match /trips/osaka2027/items/{itemId} {
+      allow read, write: if canAccess();
+    }
+    match /trips/osaka2027/expenses/{expenseId} {
+      allow read, write: if canAccess();
+    }
+
+    // 其他所有路徑一律拒絕（包括 trips/osaka2027 底下未列明嘅嘢）
     match /{document=**} {
       allow read, write: if false;
     }

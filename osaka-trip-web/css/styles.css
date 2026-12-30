@@ -336,6 +336,53 @@ p { margin: 0 0 0.8em; }
 
 .footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 0 1rem 2rem; position: relative; z-index: 1; }
 
+/* 成員名單＋邀請碼 */
+.member-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.55rem 0; border-bottom: 1.5px dotted var(--line);
+}
+.member-row:last-child { border-bottom: none; }
+.member-name { font-weight: 800; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.member-info small { display: block; }
+.invite-code-row { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin: 0.4rem 0 0.8rem; }
+.invite-code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.7rem; font-weight: 800; letter-spacing: 0.22em;
+  background: var(--pink-soft); border: 2px dashed var(--pink);
+  border-radius: 14px; padding: 0.35rem 1rem 0.35rem 1.2rem; color: var(--pink-deep);
+}
+
+/* 加入群組表單 */
+.join-form { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.6rem; }
+.join-form label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 700; font-size: 0.94rem; }
+.join-form input {
+  font: inherit; color: var(--ink);
+  background: var(--cream); border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 0.55rem 0.8rem; width: 100%;
+}
+.join-form .invite-input {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.25rem; font-weight: 800; letter-spacing: 0.22em;
+  text-transform: uppercase; text-align: center;
+}
+.gate-error { color: #c0392b; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .gate-error { color: #f0a49a; } }
+
+/* 記帳參與者剔選 */
+.participants-field {
+  border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 0.7rem 0.9rem 0.85rem; margin: 0;
+}
+.participants-field legend { font-weight: 700; font-size: 0.94rem; padding: 0 0.4rem; }
+.participant-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem; }
+.participant-chip {
+  display: inline-flex; flex-direction: row !important; align-items: center; gap: 0.45rem;
+  background: var(--pink-soft); border: 1.5px solid var(--pink);
+  border-radius: 999px; padding: 0.35rem 0.9rem; cursor: pointer; font-weight: 700;
+}
+.participant-chip input { width: 1.15rem; height: 1.15rem; accent-color: var(--pink-deep); }
+.settle strong { display: block; margin-bottom: 0.25rem; }
+
 @media (max-width: 560px) {
   .item-card { flex-direction: column; gap: 0.6rem; }
   .item-time { width: auto; align-self: flex-start; padding: 0.25rem 0.8rem; border-radius: 999px; }

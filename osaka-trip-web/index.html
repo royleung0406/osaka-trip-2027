@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7a8b8">
-<meta name="description" content="大阪櫻花之旅 2027 — 兩個人嘅共享行程同記帳">
+<meta name="description" content="大阪櫻花之旅 2027 — 同朋友一齊改嘅共享行程同記帳">
 <title>大阪櫻花之旅 2027</title>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23f7a8b8' d='M50 8c6 10 6 20 0 28C44 28 44 18 50 8Zm34 20c-2 12-9 19-18 21 1-11 8-19 18-21ZM84 62c-10 7-20 7-28 1 8-7 18-8 28-1ZM50 92c-6-10-6-20 0-28 6 8 6 18 0 28ZM16 62c10-7 20-7 28-1-8 7-18 8-28 1ZM16 28c10 2 17 10 18 21-9-2-16-9-18-21Z'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%23fff3d6'/%3E%3C/svg%3E">
@@ -17,7 +17,7 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <p class="hero-kicker">2027 年 3 月 20–27 日 · 兩個人 · 唔揸車</p>
+    <p class="hero-kicker">2027 年 3 月 20–27 日 · 同朋友一齊 · 唔揸車</p>
     <h1>大阪櫻花之旅</h1>
     <p class="hero-sub">USJ · Outlet · 第一次睇櫻花 · 神戶有馬溫泉</p>
     <div class="hero-cards">
@@ -47,6 +47,20 @@
 
   <!-- 總覽 -->
   <section id="panel-overview" class="panel">
+    <article class="card tape-sky" id="admin-card" hidden>
+      <h2>邀請朋友加入（管理員）</h2>
+      <div id="invite-code-box"></div>
+      <div class="gate-actions">
+        <button type="button" id="invite-generate-btn" class="btn btn-primary">產生邀請碼</button>
+      </div>
+    </article>
+
+    <article class="card tape-matcha">
+      <h2>同行成員</h2>
+      <div id="members-list"></div>
+      <div id="leave-box" class="gate-actions"></div>
+    </article>
+
     <article class="card tape-pink">
       <h2>櫻花預報</h2>
       <p id="sakura-note"></p>
@@ -92,8 +106,8 @@
     <div id="expense-list" class="expense-list"></div>
 
     <article class="card tape-matcha budget-card">
-      <h2>預算估算（2 人）</h2>
-      <p class="muted">以下係估算，唔係報價，唔會計入上面嘅實際開支。</p>
+      <h2>預算估算（原本 2 人）</h2>
+      <p class="muted">以下係估算，唔係報價，唔會計入上面嘅實際開支；多人同行要再按人數調整。</p>
       <div id="budget-list"></div>
     </article>
   </section>
@@ -141,7 +155,11 @@
       <label>分類 <select name="category"></select></label>
       <label>邊個俾 <select name="payer"></select></label>
     </div>
-    <label>點分 <select name="split"></select></label>
+    <fieldset class="participants-field">
+      <legend>邊啲人平均分</legend>
+      <div id="participant-options" class="participant-options"></div>
+      <small class="muted">預設全部成員；邊個冇份就取消剔選。只剔一個人即係嗰個人全付。</small>
+    </fieldset>
     <label>備註 <input type="text" name="note" maxlength="200" placeholder="可留空"></label>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
