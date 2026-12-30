@@ -30,12 +30,15 @@ export const PLACE_CATEGORIES = ["景點", "美食", "購物", "住宿", "自然
 export const PLACE_PRIORITIES = ["必去", "想去", "有時間先去"];
 export const CHECKLIST_CATEGORIES = ["出發前", "證件", "行李", "其他"];
 export const COVER_THEMES = [
-  { id: "wine", label: "酒紅櫻花" },
+  { id: "candy", label: "糖果粉" },
   { id: "sakura", label: "櫻花粉" },
   { id: "sky", label: "天空藍" },
+  { id: "mint", label: "薄荷綠" },
   { id: "matcha", label: "抹茶綠" },
-  { id: "mustard", label: "芥末黃" },
-  { id: "indigo", label: "靛藍" },
+  { id: "mustard", label: "奶油黃" },
+  { id: "lavender", label: "薰衣草紫" },
+  { id: "indigo", label: "星空藍" },
+  { id: "wine", label: "酒紅櫻花" },
 ];
 
 // 大阪舊旅程嘅 metadata（遷移用：舊資料冇 metadata doc，
@@ -48,7 +51,8 @@ export const OSAKA_TRIP_META = {
   startDate: "2027-03-20",
   endDate: "2027-03-27",
   defaultCurrency: "JPY",
-  coverTheme: "wine",
+  coverTheme: "sakura",
+  coverMascot: "cat",
   symbol: "櫻",
   archived: false,
 };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6d1f2c">
+<meta name="theme-color" content="#ff7fa5">
 <meta name="description" content="旅行手帳 — 同朋友一齊編嘅共享行程、景點手帳同記帳">
 <title>旅行手帳</title>
 <link rel="stylesheet" href="css/styles.css">
@@ -17,18 +17,28 @@
 <section id="gate" class="gate" hidden></section>
 
 <footer class="footer">
-  <p>旅行手帳 · 行程項目預設係「建議」，訂好之後記得改狀態</p>
+  <p>旅行手帳 · 貼紙簿版 · 行程項目預設係「建議」，訂好之後記得改狀態</p>
 </footer>
 
 <!-- 旅程表單（新增／編輯） -->
 <dialog id="trip-dialog" class="dialog" aria-labelledby="trip-dialog-title">
   <form id="trip-form" method="dialog">
     <h2 id="trip-dialog-title">新增旅程</h2>
-    <label>旅程名稱 <input type="text" name="title" required maxlength="60" placeholder="例如：東京櫻花之旅"></label>
-    <div class="form-row">
-      <label>目的地 <input type="text" name="destination" required maxlength="40" placeholder="例如：東京"></label>
-      <label>國家／地區 <input type="text" name="country" maxlength="40" placeholder="例如：日本"></label>
+    <div id="trip-cover-preview" class="trip-cover-preview theme-wine" aria-label="封面預覽">
+      <img class="preview-cover-img" alt="" hidden>
+      <span class="preview-mascot" aria-hidden="true"></span>
+      <span class="preview-symbol">旅</span>
+      <span class="preview-eyebrow">TRAVEL JOURNAL</span>
+      <strong class="preview-title">新旅程</strong>
+      <span class="preview-meta">揀目的地同日期，封面會即時更新</span>
     </div>
+    <label>旅程名稱 <input type="text" name="title" required maxlength="60" placeholder="例如：東京櫻花之旅" autocomplete="off"></label>
+    <div class="form-row">
+      <label>目的地 <input type="text" name="destination" required maxlength="40" placeholder="例如：東京" list="destination-presets" autocomplete="off"></label>
+      <label>國家／地區 <input type="text" name="country" maxlength="40" placeholder="例如：日本" list="country-presets" autocomplete="off"></label>
+    </div>
+    <datalist id="destination-presets"></datalist>
+    <datalist id="country-presets"></datalist>
     <label>英文眉題（可留空） <input type="text" name="destinationEn" maxlength="40" placeholder="例如：TOKYO · JAPAN"></label>
     <div class="form-row">
       <label>出發日期 <input type="date" name="startDate" required></label>
@@ -39,6 +49,23 @@
       <label>封面主題色 <select name="coverTheme"></select></label>
     </div>
     <label>封面字（一個字，可留空） <input type="text" name="symbol" maxlength="2" placeholder="例如：櫻"></label>
+    <fieldset class="mascot-field">
+      <legend>揀隻吉祥物陪你去旅行</legend>
+      <div id="mascot-picker" class="mascot-picker"></div>
+    </fieldset>
+    <div class="cover-upload">
+      <label>自訂封面圖（可留空，用你自己嘅相／圖）
+        <input type="file" id="cover-image-input" accept="image/*">
+      </label>
+      <p class="muted cover-upload-note">上載後會自動縮細壓縮先儲存，唔使自己改圖。唔上載就用吉祥物封面。</p>
+      <div class="cover-upload-actions">
+        <span id="cover-image-status" class="cover-image-status" aria-live="polite"></span>
+        <button type="button" id="cover-image-remove" class="btn btn-small btn-danger" hidden>移除封面圖</button>
+      </div>
+    </div>
+    <div id="trip-date-warning" class="form-warning" role="alert" aria-live="assertive" hidden></div>
+    <div id="trip-duplicate-warning" class="form-warning form-warning-duplicate" role="alert" aria-live="assertive" hidden></div>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
@@ -62,6 +89,7 @@
       <label>狀態 <select name="status"></select></label>
     </div>
     <label>備註 <textarea name="note" rows="3" maxlength="500" placeholder="要留意嘅嘢、預計逗留時間…"></textarea></label>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
@@ -92,6 +120,7 @@
       <label>貨幣 <select name="currency"></select></label>
     </div>
     <label>詳情 <textarea name="details" rows="3" maxlength="500" placeholder="確認編號、入住須知…（唔好放信用卡資料）"></textarea></label>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
@@ -110,6 +139,7 @@
     </div>
     <label>優先度 <select name="priority"></select></label>
     <label>筆記 <textarea name="note" rows="3" maxlength="500" placeholder="點解想去、開放時間、要唔要預約…"></textarea></label>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
@@ -123,6 +153,7 @@
     <h2 id="checklist-dialog-title">新增清單項目</h2>
     <label>項目 <input type="text" name="label" required maxlength="100" placeholder="例如：買旅遊保險"></label>
     <label>分類 <select name="category"></select></label>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
@@ -150,6 +181,7 @@
       <small class="muted">預設全部成員；邊個冇份就取消剔選。只剔一個人即係嗰個人全付。</small>
     </fieldset>
     <label>備註 <input type="text" name="note" maxlength="200" placeholder="可留空"></label>
+    <div class="form-error" role="alert" aria-live="assertive" hidden></div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>取消</button>
       <button type="submit" class="btn btn-primary">儲存</button>
